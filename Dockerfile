@@ -63,7 +63,7 @@ COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends make && \
+    apt-get install -y --no-install-recommends git make && \
     rm -rf /var/lib/apt/lists/*
 
 COPY . .
