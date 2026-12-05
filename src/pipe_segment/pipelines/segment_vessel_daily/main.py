@@ -11,7 +11,6 @@ from pipe_segment.pipelines.segment_vessel_daily.table_config import (
     SegmentVesselDailyTableConfig,
     SegmentVesselDailyTableDescription,
 )
-from pipe_segment.tools import list_of_days
 from pipe_segment.version import __version__
 
 
@@ -25,8 +24,8 @@ def run(
 ) -> None:
     """Runs the segment-vessel-daily pipeline.
 
-    Creates the output table if needed, deletes the days of the range and appends them, one
-    query per day. With ``dry_run`` it only runs the queries of the days, as dry run jobs.
+    Creates the output table if needed, deletes the days of the range and appends them, with a
+    single query for the whole range. With ``dry_run`` it only runs that query, as a dry run job.
 
     Args:
         config:
@@ -72,28 +71,28 @@ def run(
             labels=config.labels,
         )
 
-    for day in list_of_days(config.start_date, config.end_date):
-        query = SegmentVesselDailyQuery(
-            date=day,
-            segment_identity=config.bq_in_segment_identity_daily,
-            window_days=config.window_days,
-            single_ident_min_freq=config.single_ident_min_freq,
-            most_common_min_freq=config.most_common_min_freq,
-            spoofing_threshold=config.spoofing_threshold,
-        ).with_env(config.jinja_env)
+    query = SegmentVesselDailyQuery(
+        start_date=config.start_date,
+        end_date=config.end_date,
+        segment_identity=config.bq_in_segment_identity_daily,
+        window_days=config.window_days,
+        single_ident_min_freq=config.single_ident_min_freq,
+        most_common_min_freq=config.most_common_min_freq,
+        spoofing_threshold=config.spoofing_threshold,
+    ).with_env(config.jinja_env)
 
-        logger.info(f"Writing {table_config.table_id} for {day}...")
-        bq.run_query(
-            query_str=query.render(),
-            destination=table_config.table_id,
-            labels=config.labels,
-            write_disposition="WRITE_APPEND",
-            partition_field=table_config.partition_field,
-            partition_type=table_config.partition_type,
-            clustering_fields=table_config.clustering_fields,
-            schema=table_config.schema,
-            description=table_config.description.render(),
-        )
+    logger.info(f"Writing {table_config.table_id} for [{config.start_date}, {config.end_date})...")
+    bq.run_query(
+        query_str=query.render(),
+        destination=table_config.table_id,
+        labels=config.labels,
+        write_disposition="WRITE_APPEND",
+        partition_field=table_config.partition_field,
+        partition_type=table_config.partition_type,
+        clustering_fields=table_config.clustering_fields,
+        schema=table_config.schema,
+        description=table_config.description.render(),
+    )
 
     if not config.dry_run:
         logger.info(f"Updating the metadata of {table_config.table_id}...")
