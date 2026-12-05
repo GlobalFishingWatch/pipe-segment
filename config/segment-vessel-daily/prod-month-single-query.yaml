@@ -1,0 +1,17 @@
+# Production inputs of core.ais.v3, one month, to measure the single query on real data
+# (PIPELINE-4879). The month of 2024-12 reads the partitions of 2024-11 and 2024-12.
+# Query parameters:
+bq_in_segment_identity_daily: "gfw-int-pipe-v3.pipe_ais_v3_internal.segment_identity_daily"
+bq_out_segment_vessel_daily: "world-fishing-827.scratch_tomas_ttl30d.segment_vessel_daily_prod_month_single_query"
+start_date: "2024-12-01"
+end_date: "2025-01-01"
+
+# GCP project that runs the queries and is billed for them:
+project: world-fishing-827
+
+# Labels for cost tracking (label values: lowercase letters, digits, '_' and '-').
+labels:
+  environment: development
+  resource_creator: tomas-link
+  project: ais
+  stage: segment
