@@ -72,5 +72,6 @@ def run(
         schema=table_config.schema,
         description=table_config.description.render(),
         allow_table_recreation=True,
+        update_table_metadata=True,
     )
     logger.info("Done.")

@@ -95,4 +95,13 @@ def run(
             description=table_config.description.render(),
         )
 
+    if not config.dry_run:
+        logger.info(f"Updating the metadata of {table_config.table_id}...")
+        bq.update_table_metadata(
+            table_config.table_id,
+            schema=table_config.schema,
+            description=table_config.description.render(),
+            labels=config.labels,
+        )
+
     logger.info("Done.")
