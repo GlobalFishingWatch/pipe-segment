@@ -19,7 +19,7 @@ namespaces = false
 
 [project]
 name = "pipe-segment"
-version = "6.1.0"
+version = "6.1.1"
 description = "Divides vessel tracks into contiguous 'segments' separating out signals that come from two or more vessels which are broadcasting using the same MMSI at the same time."
 readme = "README.md"
 license = "Apache-2.0"
@@ -38,7 +38,7 @@ classifiers = [
 requires-python = ">= 3.13"
 dependencies = [
     "apache-beam[gcp]~=2.78",
-    "gfw-common[bq,beam]~=0.27.0",
+    "gfw-common[bq,beam]~=0.28.0",
     "gpsdio-segment @ git+https://github.com/GlobalFishingWatch/gpsdio-segment.git@v3.0.0",
     "jinja2~=3.1",
     "jinja2-cli~=0.8",
