@@ -1,15 +1,19 @@
 #standardSQL
 #
 # Aggregates segment identity field counts from segment_identity_daily across a
-# multi-day window and assigns a vessel_id guid to each segment for the current day
-# which is the last day of the window
+# multi-day window and assigns a vessel_id guid to each segment for each day of the
+# range [startDate(), endDate()). The window of a day ends on that day.
+#
+# Each input row is repeated for every day of the range whose window contains it
+# (target_day), so that all the days are computed in a single query. The aggregates
+# are grouped by target_day, which gives the same result as one query per day.
 #
 #
 # PARAMETERS
 #
-CREATE TEMP FUNCTION processDate() AS (DATE('{{ date }}'));
+CREATE TEMP FUNCTION startDate() AS (DATE('{{ start_date }}'));
+CREATE TEMP FUNCTION endDate() AS (DATE('{{ end_date }}'));
 CREATE TEMP FUNCTION windowDays() AS ({{ window_days }});
-CREATE TEMP FUNCTION windowStart() AS (DATE_SUB(processDate(), INTERVAL (windowDays() - 1) DAY));
 CREATE TEMP FUNCTION singleIdentMinFreq() AS ({{ single_ident_min_freq }});
 CREATE TEMP FUNCTION mostCommonMinFreq() AS ({{most_common_min_freq}});
 CREATE TEMP FUNCTION spoofingThreshold() AS ({{spoofing_threshold}});
@@ -22,15 +26,21 @@ CREATE TEMP FUNCTION spoofingThreshold() AS ({{spoofing_threshold}});
 #
 WITH
   #
-  # Daily segment identity counts over a multi-day time window
+  # Daily segment identity counts, repeated for each day of the range whose multi-day
+  # time window contains them
   #
   segments as (
   SELECT
-    *
+    target_day,
+    segment_identity.*
   FROM
-    `{{ segment_identity }}`
+    `{{ segment_identity }}` AS segment_identity,
+    UNNEST(GENERATE_DATE_ARRAY(
+      GREATEST(DATE(summary_timestamp), startDate()),
+      LEAST(DATE_ADD(DATE(summary_timestamp), INTERVAL (windowDays() - 1) DAY), DATE_SUB(endDate(), INTERVAL 1 DAY))
+    )) AS target_day
   WHERE
-    DATE(summary_timestamp) between windowStart() AND processDate()
+    DATE(summary_timestamp) BETWEEN DATE_SUB(startDate(), INTERVAL (windowDays() - 1) DAY) AND DATE_SUB(endDate(), INTERVAL 1 DAY)
   ),
 
   #
@@ -40,6 +50,7 @@ WITH
   #
   segment_most_common as (
   SELECT
+    target_day,
     seg_id,
     ssvid,
     DATE(MAX(summary_timestamp)) as day,
@@ -60,15 +71,16 @@ WITH
   FROM
     segments
   GROUP BY
-    ssvid, seg_id
+    target_day, ssvid, seg_id
   HAVING
-    day = processDate()
+    day = target_day
   ),
   #
   # Compute most common identity values by ssvid (combine all segments together)
   #
   ssvid_most_common as (
   SELECT
+    target_day,
     ssvid,
     minFreqFilter(mostCommon(ARRAY_CONCAT_AGG(n_shipname)), SUM(ident_count), mostCommonMinFreq()) as n_shipname,
     minFreqFilter(mostCommon(ARRAY_CONCAT_AGG(n_callsign)), SUM(ident_count), mostCommonMinFreq()) as n_callsign,
@@ -76,7 +88,7 @@ WITH
   FROM
     segments
   GROUP BY
-    ssvid
+    target_day, ssvid
   ),
 
   #
@@ -84,6 +96,7 @@ WITH
   #
   good_segs as (
   SELECT
+    target_day,
     seg_id,
     ssvid,
     first_pos_timestamp,
@@ -98,10 +111,11 @@ WITH
   #
   overlap_segs as (
   SELECT
+    target_day,
     seg_id,
     ssvid,
     last_pos_timestamp as end_timestamp,
-    LEAD(first_pos_timestamp) OVER (PARTITION BY ssvid ORDER BY first_pos_timestamp) as next_start_timestamp
+    LEAD(first_pos_timestamp) OVER (PARTITION BY target_day, ssvid ORDER BY first_pos_timestamp) as next_start_timestamp
   FROM
     good_segs
   ),
@@ -110,11 +124,13 @@ WITH
   #
   overlap_ssvid AS (
     SELECT
+      target_day,
       ssvid,
       COUNTIF(end_timestamp > next_start_timestamp) AS overlap_count
     FROM
       overlap_segs
     GROUP BY
+      target_day,
       ssvid
     HAVING
       overlap_count > 0
@@ -124,6 +140,7 @@ WITH
   #
   single_ident_ssvid as (
   SELECT
+    target_day,
     ssvid,
     vesselId(ssvid, n_imo.value, n_shipname.value, n_callsign.value) as ssvid_vessel_id
   FROM
@@ -142,7 +159,7 @@ WITH
   SELECT
     *
   FROM
-    single_ident_ssvid LEFT JOIN overlap_ssvid USING (ssvid)
+    single_ident_ssvid LEFT JOIN overlap_ssvid USING (target_day, ssvid)
   WHERE
     overlap_ssvid.ssvid is NULL
   ),
@@ -154,8 +171,8 @@ WITH
   SELECT
     IFNULL(ssvid_vessel_id, vesselId(ssvid, n_imo.value, n_shipname.value, n_callsign.value)) as vessel_id,
     ssvid_vessel_id is not NULL as single_ident_ssvid,
-    segment_most_common.*
-  FROM segment_most_common LEFT JOIN no_overlap_single_ident_ssvid USING (ssvid)
+    segment_most_common.* EXCEPT (target_day)
+  FROM segment_most_common LEFT JOIN no_overlap_single_ident_ssvid USING (target_day, ssvid)
   )
 
 

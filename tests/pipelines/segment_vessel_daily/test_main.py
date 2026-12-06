@@ -51,30 +51,31 @@ def queries(client: MagicMock) -> list[str]:
     return [call.args[0] for call in client.query.call_args_list]
 
 
-def test_run_processes_each_day_before_the_end_date() -> None:
-    """Checks that one query runs per day, and the end date is not processed."""
+def test_run_processes_the_range_in_a_single_query() -> None:
+    """Checks that one query covers the whole range, and the end date is not processed."""
     client = run_with_client(make_config())
 
-    _, *days = queries(client)
-    assert len(days) == 2
-    assert "DATE('2024-01-01')" in days[0]
-    assert "DATE('2024-01-02')" in days[1]
-    assert "windowDays() AS (7)" in days[0]
-    assert "`project.dataset.segment_identity_daily`" in days[0]
+    _, *ranges = queries(client)
+    assert len(ranges) == 1
+    assert "startDate() AS (DATE('2024-01-01'))" in ranges[0]
+    assert "endDate() AS (DATE('2024-01-03'))" in ranges[0]
+    assert "windowDays() AS (7)" in ranges[0]
+    assert "`project.dataset.segment_identity_daily`" in ranges[0]
 
 
-def test_run_appends_each_day_to_the_output_table() -> None:
-    """Checks that the days are appended to the output table, with its layout, and labeled."""
+def test_run_appends_the_range_to_the_output_table() -> None:
+    """Checks that the range is appended to the output table, with its layout, and labeled."""
     client = run_with_client(make_config())
 
-    _, *days = job_configs(client)
-    for job_config in days:
-        assert job_config.destination.table_id == "segment_vessel_daily"
-        assert job_config.write_disposition == "WRITE_APPEND"
-        assert job_config.time_partitioning.type_ == "MONTH"
-        assert job_config.time_partitioning.field == "day"
-        assert job_config.clustering_fields == ["day"]
-        assert job_config.labels == {"environment": "test"}
+    _, *ranges = job_configs(client)
+    assert len(ranges) == 1
+    job_config = ranges[0]
+    assert job_config.destination.table_id == "segment_vessel_daily"
+    assert job_config.write_disposition == "WRITE_APPEND"
+    assert job_config.time_partitioning.type_ == "MONTH"
+    assert job_config.time_partitioning.field == "day"
+    assert job_config.clustering_fields == ["day"]
+    assert job_config.labels == {"environment": "test"}
 
 
 def test_run_creates_the_output_table_with_its_layout() -> None:
@@ -99,11 +100,20 @@ def test_run_deletes_the_days_before_the_end_date() -> None:
     assert job_configs(client)[0].labels == {"environment": "test"}
 
 
-def test_run_in_dry_run_only_runs_the_queries_of_the_days() -> None:
-    """Checks that a dry run neither creates the table nor deletes rows."""
+def test_run_updates_the_table_metadata_once() -> None:
+    """Checks that the metadata is updated once, after the query that writes the range."""
+    client = run_with_client(make_config())
+
+    client.update_table.assert_called_once()
+
+
+def test_run_in_dry_run_does_not_create_the_table_nor_update_it() -> None:
+    """Checks that a dry run runs the delete and the range as dry run jobs, and changes nothing."""
     client = run_with_client(make_config(dry_run=True))
 
     assert client.default_query_job_config.dry_run is True
     client.create_table.assert_not_called()
-    assert len(queries(client)) == 2
-    assert all("DELETE FROM" not in query for query in queries(client))
+    client.update_table.assert_not_called()
+    delete, ranges = queries(client)
+    assert "DELETE FROM" in delete
+    assert "startDate()" in ranges
