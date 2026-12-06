@@ -100,11 +100,20 @@ def test_run_deletes_the_days_before_the_end_date() -> None:
     assert job_configs(client)[0].labels == {"environment": "test"}
 
 
-def test_run_in_dry_run_only_runs_the_query_of_the_range() -> None:
-    """Checks that a dry run neither creates the table nor deletes rows."""
+def test_run_updates_the_table_metadata_once() -> None:
+    """Checks that the metadata is updated once, after the query that writes the range."""
+    client = run_with_client(make_config())
+
+    client.update_table.assert_called_once()
+
+
+def test_run_in_dry_run_does_not_create_the_table_nor_update_it() -> None:
+    """Checks that a dry run runs the delete and the range as dry run jobs, and changes nothing."""
     client = run_with_client(make_config(dry_run=True))
 
     assert client.default_query_job_config.dry_run is True
     client.create_table.assert_not_called()
-    assert len(queries(client)) == 1
-    assert all("DELETE FROM" not in query for query in queries(client))
+    client.update_table.assert_not_called()
+    delete, ranges = queries(client)
+    assert "DELETE FROM" in delete
+    assert "startDate()" in ranges

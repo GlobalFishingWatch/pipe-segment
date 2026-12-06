@@ -25,7 +25,8 @@ def run(
     """Runs the segment-vessel-daily pipeline.
 
     Creates the output table if needed, deletes the days of the range and appends them, with a
-    single query for the whole range. With ``dry_run`` it only runs that query, as a dry run job.
+    single query for the whole range. With ``dry_run`` it does not create the table, and the
+    queries run as dry run jobs.
 
     Args:
         config:
@@ -65,11 +66,12 @@ def run(
 
     if not config.dry_run:
         bq.create_table(**table_config.to_bigquery_params(), labels=config.labels, exists_ok=True)
-        logger.info(f"Deleting the days [{config.start_date}, {config.end_date})...")
-        bq.run_query(
-            table_config.delete_query(config.start_date, config.end_date),
-            labels=config.labels,
-        )
+
+    logger.info(f"Deleting the days [{config.start_date}, {config.end_date})...")
+    bq.run_query(
+        table_config.delete_query(config.start_date, config.end_date),
+        labels=config.labels,
+    )
 
     query = SegmentVesselDailyQuery(
         start_date=config.start_date,
@@ -92,15 +94,7 @@ def run(
         clustering_fields=table_config.clustering_fields,
         schema=table_config.schema,
         description=table_config.description.render(),
+        update_table_metadata=True,
     )
-
-    if not config.dry_run:
-        logger.info(f"Updating the metadata of {table_config.table_id}...")
-        bq.update_table_metadata(
-            table_config.table_id,
-            schema=table_config.schema,
-            description=table_config.description.render(),
-            labels=config.labels,
-        )
 
     logger.info("Done.")
