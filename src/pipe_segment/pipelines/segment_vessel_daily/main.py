@@ -66,12 +66,11 @@ def run(
 
     if not config.dry_run:
         bq.create_table(**table_config.to_bigquery_params(), labels=config.labels, exists_ok=True)
-
-    logger.info(f"Deleting the days [{config.start_date}, {config.end_date})...")
-    bq.run_query(
-        table_config.delete_query(config.start_date, config.end_date),
-        labels=config.labels,
-    )
+        logger.info(f"Deleting the days [{config.start_date}, {config.end_date})...")
+        bq.run_query(
+            table_config.delete_query(config.start_date, config.end_date),
+            labels=config.labels,
+        )
 
     query = SegmentVesselDailyQuery(
         start_date=config.start_date,

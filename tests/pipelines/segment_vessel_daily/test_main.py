@@ -107,13 +107,13 @@ def test_run_updates_the_table_metadata_once() -> None:
     client.update_table.assert_called_once()
 
 
-def test_run_in_dry_run_does_not_create_the_table_nor_update_it() -> None:
-    """Checks that a dry run runs the delete and the range as dry run jobs, and changes nothing."""
+def test_run_in_dry_run_only_runs_the_range_query() -> None:
+    """Checks that a dry run only runs the range as a dry run job, and changes nothing."""
     client = run_with_client(make_config(dry_run=True))
 
     assert client.default_query_job_config.dry_run is True
     client.create_table.assert_not_called()
     client.update_table.assert_not_called()
-    delete, ranges = queries(client)
-    assert "DELETE FROM" in delete
+    (ranges,) = queries(client)
+    assert "DELETE FROM" not in ranges
     assert "startDate()" in ranges
