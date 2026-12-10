@@ -1,0 +1,17 @@
+# Production inputs of core.ais.v5 to run whole years, to measure the single query against the
+# per-day loop (PIPELINE-4879). Pass the dates and the output table in the command line:
+#   pipe-segment segment-vessel-daily -c config/segment-vessel-daily/prod-year.yaml \
+#     --start-date 2013-01-01 --end-date 2014-01-01 \
+#     --bq-out-segment-vessel-daily world-fishing-827.scratch_tomas_ttl30d.segment_vessel_daily_2013_single_query
+# Query parameters:
+bq_in_segment_identity_daily: "gfw-int-ais-datalake.segments_v1.segment_identity_daily"
+
+# GCP project that runs the queries and is billed for them:
+project: world-fishing-827
+
+# Labels for cost tracking (label values: lowercase letters, digits, '_' and '-').
+labels:
+  environment: development
+  resource_creator: tomas-link
+  project: ais
+  stage: segment

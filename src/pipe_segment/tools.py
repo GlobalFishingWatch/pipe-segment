@@ -1,6 +1,6 @@
 """Helpers to convert between datetimes, timestamps and strings."""
 
-from datetime import datetime, timedelta, timezone as tz
+from datetime import datetime, timezone as tz
 
 from dateutil.parser import parse as dateutil_parse
 
@@ -39,8 +39,3 @@ def timestamp_from_string(d: str, tzinfo: tz = tz.utc):
 def datetime_from_string(d: str, tzinfo: tz = tz.utc):
     """Converts a sring into datetime object."""
     return dateutil_parse(d).replace(tzinfo=tzinfo)
-
-
-def list_of_days(start_date, end_date):
-    """Returns list of days between start_date and end_date, excluding end_date."""
-    return (start_date + timedelta(days=x) for x in range((end_date - start_date).days))

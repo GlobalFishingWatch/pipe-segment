@@ -172,6 +172,7 @@ The table names are the production ones.
   For each day it aggregates the identities of the segment over the last `window-days`
   (30 by default) and keeps, for each identity field, its most common value if it appears
   often enough (`most-common-min-freq`, 5% by default).
+  All the days of the range are computed in a single query.
   See [How the vessel id is assigned](#how-the-vessel-id-is-assigned).
 - **`segment-vessel`** is the many-to-many mapping between segment, vessel id and ssvid:
   a segment can get different vessel ids on different days, and it keeps, for each pair,

@@ -10,12 +10,14 @@ from gfw.common.query import Query
 
 @dataclass
 class SegmentVesselDailyQuery(Query):
-    """Vessel_id of each segment for a day, from the identities in a window of days.
+    """Vessel_id of each segment for each day of a range, from the identities in a window of days.
 
-    Its fields are the template's variables (see template_vars).
+    The window of a day ends on that day. Its fields are the template's variables (see
+    template_vars).
     """
 
-    date: datetime.date
+    start_date: datetime.date
+    end_date: datetime.date
     segment_identity: str
     window_days: int
     single_ident_min_freq: float
