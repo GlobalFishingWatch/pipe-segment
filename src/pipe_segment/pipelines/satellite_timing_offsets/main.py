@@ -74,8 +74,8 @@ def run(
     last_day = config.end_date - dt.timedelta(days=1)
     query = SatelliteTimingOffsetsQuery(
         source=config.bq_in_normalized_messages,
-        norad_to_receiver_tbl=config.bq_in_norad_to_receiver,
-        satellite_positions_tbl=config.bq_in_satellite_positions,
+        norad_to_receiver_table=config.bq_in_norad_to_receiver,
+        satellite_positions_table=config.bq_in_satellite_positions,
         start_window=config.start_date,
         end_window=last_day,
     ).with_env(config.jinja_env)

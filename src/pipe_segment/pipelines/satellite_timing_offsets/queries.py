@@ -16,8 +16,8 @@ class SatelliteTimingOffsetsQuery(Query):
     """
 
     source: str
-    norad_to_receiver_tbl: str
-    satellite_positions_tbl: str
+    norad_to_receiver_table: str
+    satellite_positions_table: str
     start_window: datetime.date
     end_window: datetime.date
 

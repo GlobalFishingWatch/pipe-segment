@@ -32,7 +32,7 @@ distance_from_satellite_table as (
         norad_id,
         receiver
         FROM
-        `{{norad_to_receiver_tbl}}` ) b
+        `{{norad_to_receiver_table}}` ) b
     ON a.receiver = b.receiver
     LEFT JOIN (
         SELECT
@@ -42,7 +42,7 @@ distance_from_satellite_table as (
         timestamp,
         norad_id
         FROM
-        `{{satellite_positions_tbl}}*`
+        `{{satellite_positions_table}}*`
         WHERE _table_suffix BETWEEN "{{start_window.strftime('%Y%m%d')}}" AND "{{end_window.strftime('%Y%m%d')}}" 
         GROUP BY
         norad_id, timestamp) c
