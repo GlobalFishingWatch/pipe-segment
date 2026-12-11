@@ -70,7 +70,7 @@ def test_the_satellite_correction_needs_all_its_inputs() -> None:
 
 def test_the_satellite_correction_runs_with_offsets_read_from_a_table() -> None:
     """Checks that a table of offsets enables the correction without computing them."""
-    config = make_config(bq_in_sat_offsets="p.d.offsets")
+    config = make_config(bq_in_satellite_timing_offsets="p.d.offsets")
 
     assert config.sat_offsets_enabled is True
     assert config.sat_offsets_from_table is True
@@ -89,7 +89,7 @@ def test_the_satellite_correction_runs_with_offsets_read_from_a_table() -> None:
 def test_offsets_read_from_a_table_exclude_computing_them(name: str) -> None:
     """Checks that a table of offsets cannot be combined with computing or writing them."""
     with pytest.raises(PipelineConfigError, match=name.replace("_", "-")):
-        make_config(bq_in_sat_offsets="p.d.offsets", **{name: "p.d.other"})
+        make_config(bq_in_satellite_timing_offsets="p.d.offsets", **{name: "p.d.other"})
 
 
 def test_the_input_tables_default_to_the_output_tables() -> None:

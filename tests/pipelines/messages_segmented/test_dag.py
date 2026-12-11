@@ -151,7 +151,7 @@ def test_the_graph_corrects_the_satellite_times_if_the_offsets_are_given() -> No
 
 def test_the_graph_reads_the_offsets_of_a_table_instead_of_computing_them() -> None:
     """Checks that given offsets are read and used to filter, and nothing is computed."""
-    config = make_config(bq_in_sat_offsets="project.dataset.offsets")
+    config = make_config(bq_in_satellite_timing_offsets="project.dataset.offsets")
     labels = applied_labels(config)
     _, reads = apply_graph(config)
 

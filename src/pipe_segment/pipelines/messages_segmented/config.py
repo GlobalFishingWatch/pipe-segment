@@ -11,8 +11,8 @@ from gfw.common.config import DatePipelineConfig, PipelineConfigError
 ERROR_NEGATIVE = "{} must not be negative, but it is {}."
 ERROR_BINS_PER_DAY = "bins_per_day must be at least 1, but it is {}."
 ERROR_SAT_OFFSETS_TABLE = (
-    "bq_in_sat_offsets reads the satellite offsets of an existing table, so it cannot be "
-    "combined with {}, which compute or write them."
+    "bq_in_satellite_timing_offsets reads the satellite offsets of an existing table, so it "
+    "cannot be combined with {}, which compute or write them."
 )
 
 
@@ -64,7 +64,7 @@ class MessagesSegmentedConfig(DatePipelineConfig):
     bq_out_sat_offsets: Optional[str] = None
     """Table in which to store the satellite offsets."""
 
-    bq_in_sat_offsets: Optional[str] = None
+    bq_in_satellite_timing_offsets: Optional[str] = None
     """Table to read the satellite offsets from, instead of computing them.
 
     It has the schema of :attr:`bq_out_sat_offsets`. It cannot be combined with the inputs that
@@ -92,9 +92,10 @@ class MessagesSegmentedConfig(DatePipelineConfig):
         Raises:
             :class:`PipelineConfigError`:
                 If :attr:`bad_hour_padding` or :attr:`max_timing_offset_s` is negative, or
-                :attr:`bins_per_day` is less than 1, or if :attr:`bq_in_sat_offsets` is given
-                together with an option that computes or writes the offsets. It also raises
-                the errors of :class:`DatePipelineConfig`.
+                :attr:`bins_per_day` is less than 1, or if
+                :attr:`bq_in_satellite_timing_offsets` is given together with an option that
+                computes or writes the offsets. It also raises the errors of
+                :class:`DatePipelineConfig`.
         """
         super().__post_init__()
         for name in ("bad_hour_padding", "max_timing_offset_s"):
@@ -105,7 +106,7 @@ class MessagesSegmentedConfig(DatePipelineConfig):
         if self.bins_per_day < 1:
             raise PipelineConfigError(ERROR_BINS_PER_DAY.format(self.bins_per_day))
 
-        if self.bq_in_sat_offsets:
+        if self.bq_in_satellite_timing_offsets:
             computing = [
                 f"--{name.replace('_', '-')}"
                 for name in (
@@ -136,7 +137,7 @@ class MessagesSegmentedConfig(DatePipelineConfig):
     @property
     def sat_offsets_from_table(self) -> bool:
         """Whether the satellite offsets are read from a table instead of computed."""
-        return bool(self.bq_in_sat_offsets)
+        return bool(self.bq_in_satellite_timing_offsets)
 
     @property
     def sat_offsets_computed(self) -> bool:

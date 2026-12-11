@@ -181,7 +181,7 @@ class MessagesSegmentedDag(Dag):
             if config.sat_offsets_from_table:
                 logger.info("Adding ReadSatelliteOffsets transform...")
                 offsets_query = SatelliteOffsetsQuery(
-                    source=config.bq_in_sat_offsets,
+                    source=config.bq_in_satellite_timing_offsets,
                     start_date=start_date,
                     end_date=last_day,
                 )
