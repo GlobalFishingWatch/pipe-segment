@@ -18,6 +18,7 @@ from pipe_segment.pipelines.messages_segmented.queries import (
     FragmentsQuery,
     MessagesQuery,
     PriorSegmentsQuery,
+    SatelliteOffsetsQuery,
 )
 from pipe_segment.pipelines.messages_segmented.transforms import (
     SEGMAP,
@@ -177,17 +178,27 @@ class MessagesSegmentedDag(Dag):
         )
 
         if config.sat_offsets_enabled:
-            logger.info("Adding SatelliteOffsets transform...")
-
-            satellite_offsets = pipeline | SatelliteOffsets(
-                config.bq_in_sat_offset_messages,
-                config.bq_in_norad_to_receiver,
-                config.bq_in_sat_positions,
-                start_date,
-                last_day,
-                config.labels,
-                read_from_bigquery_factory=self.read_from_bigquery_factory,
-            )
+            if config.sat_offsets_from_table:
+                logger.info("Adding ReadSatelliteOffsets transform...")
+                offsets_query = SatelliteOffsetsQuery(
+                    source=config.bq_in_sat_offsets,
+                    start_date=start_date,
+                    end_date=last_day,
+                )
+                satellite_offsets = pipeline | self.read(
+                    offsets_query, "ReadSatelliteOffsets"
+                )
+            else:
+                logger.info("Adding SatelliteOffsets transform...")
+                satellite_offsets = pipeline | SatelliteOffsets(
+                    config.bq_in_sat_offset_messages,
+                    config.bq_in_norad_to_receiver,
+                    config.bq_in_sat_positions,
+                    start_date,
+                    last_day,
+                    config.labels,
+                    read_from_bigquery_factory=self.read_from_bigquery_factory,
+                )
 
             if self.satellite_offsets_sink is not None:
                 logger.info("Adding WriteSatOffsets transform...")

@@ -7,6 +7,7 @@ from pipe_segment.pipelines.messages_segmented.queries import (
     MessageDaysQuery,
     MessagesQuery,
     PriorSegmentsQuery,
+    SatelliteOffsetsQuery,
 )
 
 
@@ -108,3 +109,22 @@ def test_prior_segments_are_limited_to_the_ssvids_of_the_filter() -> None:
     )
 
     assert "AND s.ssvid IN (SELECT ssvid FROM t)" in query
+
+
+def test_the_satellite_offsets_are_read_from_the_days_with_the_hour_in_seconds() -> None:
+    """Checks the days filter and the cast of the hour to the seconds that the filter uses."""
+    query = " ".join(
+        SatelliteOffsetsQuery(
+            source="project.dataset.offsets",
+            start_date=date(2024, 1, 1),
+            end_date=date(2024, 1, 3),
+        )
+        .render()
+        .split()
+    )
+
+    assert "FROM `project.dataset.offsets`" in query
+    assert "DATE(hour) BETWEEN '2024-01-01' AND '2024-01-03'" in query
+    assert "CAST(UNIX_MICROS(hour) AS FLOAT64) / 1000000 AS hour" in query
+    assert "receiver" in query
+    assert "dt" in query

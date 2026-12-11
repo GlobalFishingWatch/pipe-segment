@@ -149,6 +149,22 @@ def test_the_graph_corrects_the_satellite_times_if_the_offsets_are_given() -> No
     assert "FilterBadSatelliteTimes" in joined
 
 
+def test_the_graph_reads_the_offsets_of_a_table_instead_of_computing_them() -> None:
+    """Checks that given offsets are read and used to filter, and nothing is computed."""
+    config = make_config(bq_in_sat_offsets="project.dataset.offsets")
+    labels = applied_labels(config)
+    _, reads = apply_graph(config)
+
+    joined = " ".join(labels)
+    assert "ReadSatelliteOffsets" in joined
+    assert "FilterBadSatelliteTimes" in joined
+    assert "SatOffsets0" not in joined
+    assert "WriteSatOffsets" not in joined
+    (read,) = [read for read in reads if "project.dataset.offsets`" in read["query"]]
+    assert "BETWEEN '2024-01-01' AND '2024-01-02'" in " ".join(read["query"].split())
+    assert read["bigquery_job_labels"] == {"environment": "test"}
+
+
 def test_the_satellite_offsets_are_read_through_the_factory_with_the_labels() -> None:
     """Checks that the offsets' reads are not built on Beam's, so they can be mocked."""
     _, reads = apply_graph(make_config(**SAT_OFFSETS))
