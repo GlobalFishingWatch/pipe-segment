@@ -1,0 +1,17 @@
+# Query parameters:
+bq_in_normalized_messages: "gfw-int-ais-datalake.vessel_transmissions_normalized_v1.messages"
+bq_in_norad_to_receiver: "global-fishing-watch.pipe_static.norad_to_receiver_v20230510"
+bq_in_sat_positions: "gfw-int-pipe-v3.satellite_positions.satellite_positions_one_second_resolution_"
+bq_out_satellite_timing_offsets: "world-fishing-827.scratch_tomas_ttl30d.satellite_timing_offsets"
+start_date: "2019-06-01"
+end_date: "2019-06-02"
+
+# GCP project that runs the queries and is billed for them:
+project: world-fishing-827
+
+# Labels for cost tracking (label values: lowercase letters, digits, '_' and '-').
+labels:
+  environment: development
+  resource_creator: tomas-link
+  project: ais
+  stage: segment

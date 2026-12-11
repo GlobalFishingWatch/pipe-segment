@@ -1,17 +1,13 @@
 # Production inputs and Dataflow options of core.ais.v3's segment task, on one day in incremental
-# mode, to compare its outputs with production's (gfw-int-pipe-v3.pipe_ais_v3_internal, and
-# global-fishing-watch.pipe_ais_v3_published for the satellite offsets).
+# mode, to compare its outputs with production's (gfw-int-pipe-v3.pipe_ais_v3_internal).
 # Query parameters:
 bq_in_normalized_messages: "gfw-int-ais-datalake.vessel_transmissions_normalized_v1.messages"
 bq_in_segments: "gfw-int-pipe-v3.pipe_ais_v3_internal.segments"
 bq_in_fragments: "gfw-int-pipe-v3.pipe_ais_v3_internal.fragments"
-bq_in_sat_offset_messages: "gfw-int-ais-datalake.vessel_transmissions_normalized_v1.messages"
-bq_in_norad_to_receiver: "global-fishing-watch.pipe_static.norad_to_receiver_v20230510"
-bq_in_sat_positions: "gfw-int-pipe-v3.satellite_positions.satellite_positions_one_second_resolution_"
+bq_in_satellite_timing_offsets: "gfw-int-ais-datalake.segments_v1.satellite_timing_offsets"
 bq_out_segmented_messages: "world-fishing-827.scratch_tomas_ttl30d.messages_segmented_regression"
 bq_out_segments: "world-fishing-827.scratch_tomas_ttl30d.segments_regression"
 bq_out_fragments: "world-fishing-827.scratch_tomas_ttl30d.fragments_regression"
-bq_out_sat_offsets: "world-fishing-827.scratch_tomas_ttl30d.satellite_offsets_regression"
 start_date: "2026-11-22"
 end_date: "2026-11-23"
 incremental: true

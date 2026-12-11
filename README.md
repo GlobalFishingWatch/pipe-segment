@@ -96,16 +96,17 @@ config:
 ---
 flowchart TD
     NM[("<b>normalized messages</b>")]
-    SAT[("<b>NORAD and satellite positions</b><br/>(optional)")]
+    SAT[("<b>NORAD and satellite positions</b>")]
     MS[("<b>messages_segmented</b>")]
     FR[("<b>fragments</b>")]
     SE[("<b>segments</b>")]
-    SO[("<b>satellite_timing_offsets</b><br/>(optional)")]
+    SO[("<b>satellite_timing_offsets</b>")]
     SID[("<b>segment_identity_daily</b>")]
     SVD[("<b>segment_vessel_daily</b>")]
     SV[("<b>segment_vessel</b>")]
     SI[("<b>segment_info</b>")]
     VI[("<b>vessel_info</b>")]
+    P0{{"<b>satellite-timing-offsets</b>"}}
     P1{{"<b>messages-segmented</b>"}}
     P2{{"<b>segment-identity-daily</b>"}}
     P3{{"<b>segment-vessel-daily</b>"}}
@@ -113,12 +114,14 @@ flowchart TD
     P5{{"<b>segment-info</b>"}}
     P6{{"<b>vessel-info</b>"}}
 
+    NM ==> P0
+    SAT ==> P0
+    P0 ==> SO
     NM ==> P1
-    SAT -.-> P1
+    SO -.-> P1
     P1 ==> MS
     P1 ==> FR
     P1 ==> SE
-    P1 -.-> SO
     SE ==> P2
     FR ==> P2
     P2 ==> SID ==> P3 ==> SVD
@@ -131,22 +134,27 @@ flowchart TD
     P6 ==> VI
 
     classDef process fill:#d8f0d8,stroke:#2e7d32,color:#1b5e20,stroke-width:1.5px
-    class P1,P2,P3,P4,P5,P6 process
+    class P0,P1,P2,P3,P4,P5,P6 process
 ```
 
 <div align="justify">
 
 The table names are the production ones.
 
+- **`satellite-timing-offsets`** computes, per receiver and hour, how far the clock of each
+  satellite is from the median of all of them, from the position messages that two receivers
+  got of the same vessel. It runs queries only, no Apache Beam, and writes
+  `satellite_timing_offsets`, partitioned by month, after deleting the processed dates.
+  The offsets of a day need the messages of all the vessels: computed from a subset, they are
+  noisy and flag many hours that are not bad.
 - **`messages-segmented`** reads the normalized messages of the processed dates,
-  from a table, and writes three tables, plus an optional fourth one:
+  from a table, and writes three tables:
   1. Values outside the valid range of each message type (positions, course, speed) are set
      to null.
-  2. If the three satellite inputs are given, it computes, per receiver and hour,
-     how far the clock of each satellite is from the median of all of them,
-     and drops the messages that a satellite received during an hour where the offset exceeds
-     `max-timing-offset-s` (30 seconds by default), and `bad-hour-padding` hours around it
-     (1 by default). The offsets are written to `satellite_timing_offsets`.
+  2. If `bq-in-satellite-timing-offsets` is given, it reads that table (the output of
+     `satellite-timing-offsets`) and drops the messages that a satellite received during an hour
+     where the offset exceeds `max-timing-offset-s` (30 seconds by default), and
+     `bad-hour-padding` hours around it (1 by default).
      VMS has no satellites, so it skips this step.
   3. The messages of each ssvid are grouped by UTC day, and [gpsdio-segment] splits each group
      into *fragments*: pieces of a day that are consistent with the motion of one vessel.
@@ -294,10 +302,14 @@ or `pipe-segment <command> -h` for a command's own parameters.
 <th>Description</th>
 </tr>
 <tr>
+<td width="1%" nowrap><code>satellite&#8209;timing&#8209;offsets</code></td>
+<td>Computes the offset of the clock of each satellite, per receiver and hour, that
+<code>messages&#8209;segmented</code> uses to drop the messages with a bad time. Runs queries only.</td>
+</tr>
+<tr>
 <td width="1%" nowrap><code>messages&#8209;segmented</code></td>
 <td>Divides the tracks of the vessels into segments. Writes the segmented messages, the
-fragments and the segments of the processed dates, and optionally the satellite offsets.
-Runs on Apache Beam.</td>
+fragments and the segments of the processed dates. Runs on Apache Beam.</td>
 </tr>
 <tr>
 <td width="1%" nowrap><code>segment&#8209;identity&#8209;daily</code></td>

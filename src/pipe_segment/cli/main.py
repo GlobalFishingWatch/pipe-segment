@@ -10,6 +10,7 @@ from gfw.common.logging import LoggerConfig
 
 from pipe_segment.cli.commands import (
     MessagesSegmented,
+    SatelliteTimingOffsets,
     SegmentIdentityDaily,
     SegmentInfo,
     SegmentVessel,
@@ -56,6 +57,15 @@ EXAMPLES = (
     "--project my-project "
     "--labels environment=development resource_creator=tomas-link",
     "pipe-segment segment-vessel -c config/segment-vessel/example.yaml",
+    "pipe-segment satellite-timing-offsets "
+    "--bq-in-normalized-messages project.dataset.messages_normalized "
+    "--bq-in-norad-to-receiver project.dataset.norad_to_receiver "
+    "--bq-in-sat-positions project.dataset.satellite_positions_one_second_resolution_ "
+    "--bq-out-satellite-timing-offsets project.dataset.satellite_timing_offsets "
+    "--start-date 2025-01-01 --end-date 2025-01-02 "
+    "--project my-project "
+    "--labels environment=development resource_creator=tomas-link",
+    "pipe-segment satellite-timing-offsets -c config/satellite-timing-offsets/example.yaml",
     "pipe-segment segment-vessel-daily "
     "--bq-in-segment-identity-daily project.dataset.segment_identity_daily "
     "--bq-out-segment-vessel-daily project.dataset.segment_vessel_daily "
@@ -74,6 +84,7 @@ EXAMPLES = (
 )
 
 COMMANDS = [
+    SatelliteTimingOffsets,
     MessagesSegmented,
     SegmentIdentityDaily,
     SegmentVesselDaily,

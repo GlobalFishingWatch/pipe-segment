@@ -34,6 +34,6 @@ def test_cli_executes_run_with_the_config(run: MagicMock) -> None:
     assert config.wait_for_job is True
     assert config.bq_in_segments is None
     assert config.bq_in_fragments is None
-    assert config.sat_offsets_enabled is False
+    assert config.bq_in_satellite_timing_offsets is None
     assert config.project == "test-project"
     assert config.labels == {"environment": "test"}

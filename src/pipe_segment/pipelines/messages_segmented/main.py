@@ -24,8 +24,6 @@ from pipe_segment.pipelines.messages_segmented.hooks import (
 from pipe_segment.pipelines.messages_segmented.table_config import (
     FragmentsTableConfig,
     FragmentsTableDescription,
-    SatelliteOffsetsTableConfig,
-    SatelliteOffsetsTableDescription,
     SegmentedMessagesTableConfig,
     SegmentedMessagesTableDescription,
     SegmentsTableConfig,
@@ -111,26 +109,8 @@ def run(
     )
     tables: list[TableConfig] = [messages_table, segments_table, fragments_table]
 
-    # The satellite offsets are written only if their table is given, and they come last.
-    if config.bq_out_sat_offsets:
-        tables.append(
-            SatelliteOffsetsTableConfig(
-                table_id=config.bq_out_sat_offsets,
-                description=SatelliteOffsetsTableDescription(
-                    version=__version__,
-                    relevant_params={
-                        "bq_in_sat_offset_messages": config.bq_in_sat_offset_messages,
-                        "bq_in_norad_to_receiver": config.bq_in_norad_to_receiver,
-                        "bq_in_sat_positions": config.bq_in_sat_positions,
-                        "start_date": config.start_date,
-                        "end_date": config.end_date,
-                    },
-                ),
-            )
-        )
-
     # The sinks append to tables that already exist: the pre-hooks create them.
-    messages_sink, segments_sink, fragments_sink, *satellite_offsets_sinks = [
+    messages_sink, segments_sink, fragments_sink = [
         write_to_bigquery_factory(
             table=table.table_id,
             schema={"fields": table.schema},
@@ -138,16 +118,12 @@ def run(
         )
         for table in tables
     ]
-    satellite_offsets_sink = None
-    if satellite_offsets_sinks:
-        satellite_offsets_sink = satellite_offsets_sinks[0]
 
     dag = MessagesSegmentedDag(
         config,
         messages_sink=messages_sink,
         segments_sink=segments_sink,
         fragments_sink=fragments_sink,
-        satellite_offsets_sink=satellite_offsets_sink,
         read_from_bigquery_factory=read_from_bigquery_factory,
     )
 

@@ -53,45 +53,6 @@ def test_the_config_rejects_invalid_values(kwargs: dict, name: str) -> None:
         make_config(**kwargs)
 
 
-def test_the_satellite_correction_needs_all_its_inputs() -> None:
-    """Checks that the satellite offsets are computed only with all the inputs."""
-    inputs = {
-        "bq_in_sat_offset_messages": "p.d.messages",
-        "bq_in_norad_to_receiver": "p.d.norad",
-        "bq_in_sat_positions": "p.d.positions",
-    }
-
-    assert make_config(**inputs).sat_offsets_enabled is True
-    assert make_config().sat_offsets_enabled is False
-    for name in inputs:
-        partial = {key: value for key, value in inputs.items() if key != name}
-        assert make_config(**partial).sat_offsets_enabled is False
-
-
-def test_the_satellite_correction_runs_with_offsets_read_from_a_table() -> None:
-    """Checks that a table of offsets enables the correction without computing them."""
-    config = make_config(bq_in_satellite_timing_offsets="p.d.offsets")
-
-    assert config.sat_offsets_enabled is True
-    assert config.sat_offsets_from_table is True
-    assert config.sat_offsets_computed is False
-
-
-@pytest.mark.parametrize(
-    "name",
-    [
-        "bq_in_sat_offset_messages",
-        "bq_in_norad_to_receiver",
-        "bq_in_sat_positions",
-        "bq_out_sat_offsets",
-    ],
-)
-def test_offsets_read_from_a_table_exclude_computing_them(name: str) -> None:
-    """Checks that a table of offsets cannot be combined with computing or writing them."""
-    with pytest.raises(PipelineConfigError, match=name.replace("_", "-")):
-        make_config(bq_in_satellite_timing_offsets="p.d.offsets", **{name: "p.d.other"})
-
-
 def test_the_input_tables_default_to_the_output_tables() -> None:
     """Checks that the state is read from the tables that the run writes."""
     config = make_config()
