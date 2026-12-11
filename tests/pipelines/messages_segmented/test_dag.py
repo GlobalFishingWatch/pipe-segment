@@ -161,7 +161,9 @@ def test_the_graph_reads_the_offsets_of_a_table_instead_of_computing_them() -> N
     assert "SatOffsets0" not in joined
     assert "WriteSatOffsets" not in joined
     (read,) = [read for read in reads if "project.dataset.offsets`" in read["query"]]
-    assert "BETWEEN '2024-01-01' AND '2024-01-02'" in " ".join(read["query"].split())
+    query = " ".join(read["query"].split())
+    assert "BETWEEN '2024-01-01' AND '2024-01-02'" in query
+    assert "CAST(UNIX_MICROS(hour) AS FLOAT64) / 1000000 AS hour" in query
     assert read["bigquery_job_labels"] == {"environment": "test"}
 
 
