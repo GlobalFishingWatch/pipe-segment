@@ -10,7 +10,7 @@ receivers AS (
 
 positioned_norad_ids AS (
     SELECT DISTINCT norad_id
-    FROM `{{satellite_positions_tbl}}*`
+    FROM `{{satellite_positions_table}}*`
     WHERE _table_suffix BETWEEN "{{start_window.strftime('%Y%m%d')}}" AND "{{end_window.strftime('%Y%m%d')}}"
 )
 
@@ -22,7 +22,7 @@ LEFT JOIN (
     SELECT DISTINCT
         receiver,
         norad_id
-    FROM `{{norad_to_receiver_tbl}}`
+    FROM `{{norad_to_receiver_table}}`
 ) AS norad_to_receiver
     USING (receiver)
 LEFT JOIN positioned_norad_ids
