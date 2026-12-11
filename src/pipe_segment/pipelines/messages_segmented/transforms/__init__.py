@@ -21,9 +21,6 @@ from pipe_segment.pipelines.messages_segmented.transforms.incremental_segments i
 from pipe_segment.pipelines.messages_segmented.transforms.invalid_values import (
     filter_invalid_values,
 )
-from pipe_segment.pipelines.messages_segmented.transforms.satellite_offsets import (
-    SatelliteOffsets,
-)
 from pipe_segment.pipelines.messages_segmented.transforms.segment_state import (
     SegmentState,
 )
@@ -47,7 +44,6 @@ __all__ = [
     "Fragment",
     "FullHistorySegments",
     "IncrementalSegments",
-    "SatelliteOffsets",
     "SegmentState",
     "TagWithFragIdAndTimeBin",
     "TagWithSegId",

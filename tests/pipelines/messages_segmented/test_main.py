@@ -31,14 +31,6 @@ def make_config(**kwargs: Any) -> MessagesSegmentedConfig:
     return MessagesSegmentedConfig(**{**defaults, **kwargs})
 
 
-SAT_OFFSETS = {
-    "bq_in_sat_offset_messages": "project.dataset.sat_messages",
-    "bq_in_norad_to_receiver": "project.dataset.norad",
-    "bq_in_sat_positions": "project.dataset.sat_positions",
-    "bq_out_sat_offsets": "project.dataset.sat_offsets",
-}
-
-
 def run_main(
     mocker: MockerFixture, config: MessagesSegmentedConfig, **factories: Any
 ) -> MagicMock:
@@ -80,15 +72,6 @@ def test_a_sink_appends_to_an_existing_table_with_its_schema(mocker: MockerFixtu
         assert write["create_disposition"] == "CREATE_NEVER"
 
 
-def test_the_satellite_offsets_are_a_table_if_they_are_written(mocker: MockerFixture) -> None:
-    """Checks that the offsets table is the last one, and only when it is given."""
-    writes = written_tables(mocker, make_config(**SAT_OFFSETS))
-
-    assert len(writes) == 4
-    assert writes[-1]["table"] == "project.dataset.sat_offsets"
-    assert len(writes[-1]["schema"]["fields"]) == 6
-
-
 def run_hooks(
     mocker: MockerFixture, config: MessagesSegmentedConfig
 ) -> list[tuple[str, tuple, dict]]:
@@ -125,10 +108,10 @@ def run_hooks(
 
 def test_the_descriptions_have_caveats_and_the_parameters(mocker: MockerFixture) -> None:
     """Checks that each table is created with real caveats, and the parameters that built it."""
-    calls = run_hooks(mocker, make_config(**SAT_OFFSETS))
+    calls = run_hooks(mocker, make_config())
 
     descriptions = [args[0].description for name, args, _ in calls if name == "create_table"]
-    assert len(descriptions) == 4
+    assert len(descriptions) == 3
     for description in descriptions:
         assert TO_BE_COMPLETED not in description
         assert "2024-01-01" in description
@@ -143,10 +126,10 @@ def test_the_tables_are_created_before_the_range_is_deleted(mocker: MockerFixtur
 
 def test_the_range_is_deleted_without_the_end_date(mocker: MockerFixture) -> None:
     """Checks that each table's range is deleted before the end date, with the labels."""
-    calls = run_hooks(mocker, make_config(**SAT_OFFSETS))
+    calls = run_hooks(mocker, make_config())
 
     deletes = [(args, kwargs) for name, args, kwargs in calls if name == "query"]
-    assert len(deletes) == 4
+    assert len(deletes) == 3
     for args, kwargs in deletes:
         assert "< '2024-01-03'" in args[0]
         assert kwargs["job_config"].labels == {"environment": "test"}

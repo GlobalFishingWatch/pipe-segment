@@ -32,7 +32,7 @@ distance_from_satellite_table as (
         norad_id,
         receiver
         FROM
-        `{{norad_to_receiver_tbl}}` ) b
+        `{{norad_to_receiver_table}}` ) b
     ON a.receiver = b.receiver
     LEFT JOIN (
         SELECT
@@ -42,7 +42,7 @@ distance_from_satellite_table as (
         timestamp,
         norad_id
         FROM
-        `{{sat_positions_tbl}}*`
+        `{{satellite_positions_table}}*`
         WHERE _table_suffix BETWEEN "{{start_window.strftime('%Y%m%d')}}" AND "{{end_window.strftime('%Y%m%d')}}" 
         GROUP BY
         norad_id, timestamp) c
@@ -198,12 +198,15 @@ time_offset_by_hour_by_satellite AS (
     GROUP BY receiver, hour, dt
 )
 
-SELECT 
-    * except (hour),
-    CAST(UNIX_MICROS(hour) AS FLOAT64) / 1000000  AS hour
+SELECT
+    hour,
+    receiver,
+    dt,
+    pings,
+    avg_distance_from_sat_km,
+    med_dist_from_sat_km
 FROM time_offset_by_hour_by_satellite
 LEFT JOIN hours 
 USING (hour, receiver)
 LEFT JOIN median_dist_from_sat
 USING(hour, receiver)
-ORDER BY receiver, hour

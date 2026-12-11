@@ -22,6 +22,27 @@ MESSAGES_SEGMENTED = [
 ]
 
 
+SATELLITE_TIMING_OFFSETS = [
+    "satellite-timing-offsets",
+    "--bq-in-normalized-messages",
+    "project.dataset.messages",
+    "--bq-in-norad-to-receiver",
+    "project.dataset.norad",
+    "--bq-in-satellite-positions",
+    "project.dataset.sat_positions",
+    "--bq-out-satellite-timing-offsets",
+    "project.dataset.satellite_timing_offsets",
+    "--start-date",
+    "2024-01-01",
+    "--end-date",
+    "2024-01-08",
+    "--project",
+    "test-project",
+    "--labels",
+    "environment=test",
+]
+
+
 SEGMENT_IDENTITY_DAILY = [
     "segment-identity-daily",
     "--bq-in-segments",

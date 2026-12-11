@@ -24,8 +24,9 @@ It fails if a day of the range has no input messages, or if the segments table h
 for the day before while earlier fragments exist. On the first run of a pipeline, with no
 earlier fragments, it starts from an empty state.
 
-The satellite timing correction runs only if all of --bq-in-sat-offset-messages,
---bq-in-norad-to-receiver and --bq-in-sat-positions are given.
+The satellite timing correction runs only if --bq-in-satellite-timing-offsets is given: the
+messages that a satellite got during an hour with a bad clock are dropped. The offsets are the
+output of the satellite-timing-offsets command.
 
 You can provide a configuration file or command-line arguments.
 The latter take precedence, so if you provide both, command-line arguments
@@ -52,10 +53,11 @@ HELP_IN_FRAGMENTS = (
     "--bq-in-segments was built from. Defaults to --bq-out-fragments. It allows to read from "
     "production data and write to a scratch dataset."
 )
-HELP_SAT_OFFSET_MESSAGES = "BigQuery table to read the messages that the satellite offsets use."
-HELP_NORAD = "BigQuery table that links NORAD IDs and receivers."
-HELP_SAT_POSITIONS = "BigQuery table with the distance to the satellite by receiver at 1s."
-HELP_OUT_SAT_OFFSETS = "BigQuery table in which to store the satellite offsets."
+HELP_SAT_TIMING = (
+    "BigQuery table to read the satellite timing offsets from, the output of the "
+    "satellite-timing-offsets command. Without it, the satellite times are not corrected. "
+    "It allows to correct a subset of the messages with the offsets of all of them."
+)
 HELP_BAD_HOUR = "Hours on either side of an hour with bad satellite timing to suppress."
 HELP_MAX_OFFSET = "Maximum offset (in seconds) of a satellite clock before its messages drop."
 HELP_BINS = "Amount of containers per day to tag fragments and messages."
@@ -91,10 +93,7 @@ class MessagesSegmented(Command):
             Option("--bq-out-fragments", type=str, required=True, help=HELP_OUT_FRAGMENTS),
             Option("--bq-in-segments", type=str, help=HELP_IN_SEGMENTS),
             Option("--bq-in-fragments", type=str, help=HELP_IN_FRAGMENTS),
-            Option("--bq-in-sat-offset-messages", type=str, help=HELP_SAT_OFFSET_MESSAGES),
-            Option("--bq-in-norad-to-receiver", type=str, help=HELP_NORAD),
-            Option("--bq-in-sat-positions", type=str, help=HELP_SAT_POSITIONS),
-            Option("--bq-out-sat-offsets", type=str, help=HELP_OUT_SAT_OFFSETS),
+            Option("--bq-in-satellite-timing-offsets", type=str, help=HELP_SAT_TIMING),
             *date_range_options(),
             Option("--bad-hour-padding", type=int, default=1, help=HELP_BAD_HOUR),
             Option("--max-timing-offset-s", type=int, default=30, help=HELP_MAX_OFFSET),

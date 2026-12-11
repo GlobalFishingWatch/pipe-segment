@@ -64,22 +64,6 @@ which must be in the tables. A full history run builds them again from all the f
 the range.
 """
 
-SATELLITE_OFFSETS_SUMMARY = """\
-Offset of the clock of each satellite, with one row per receiver and hour: how many seconds it
-differs from the median of the clocks of all the satellites, from the hour on, for sixty minutes.
-"""
-
-SATELLITE_OFFSETS_CAVEATS = """\
-⬖ Only the hours with an offset have a row. Offsets use the position messages of satellite
-receivers with a speed between 5 and 10, one per vessel and minute, and a pair of receivers needs
-at least 10 of them per day.
-⬖ dt is a median of medians: first per pair of receivers and hour, then per receiver and hour.
-⬖ avg_distance_from_sat_km and med_dist_from_sat_km are NULL when there is no position of the
-satellite at the exact second of the message, and dt supersedes them.
-⬖ The offsets are computed again in every run, from the messages of the date range. The table
-only records what the filter of the bad times used.
-"""
-
 
 @dataclass
 class SegmentedMessagesTableDescription(TableDescription):
@@ -112,17 +96,6 @@ class SegmentsTableDescription(TableDescription):
     subtitle: str = "Segments of the track of a vessel, per day"
     summary: str = SEGMENTS_SUMMARY
     caveats: str = SEGMENTS_CAVEATS
-
-
-@dataclass
-class SatelliteOffsetsTableDescription(TableDescription):
-    """Description of the satellite offsets table."""
-
-    repo_name: str = "pipe-segment"
-    title: str = "SATELLITE OFFSETS"
-    subtitle: str = "Offset of the clock of each satellite, per hour"
-    summary: str = SATELLITE_OFFSETS_SUMMARY
-    caveats: str = SATELLITE_OFFSETS_CAVEATS
 
 
 @dataclass
@@ -173,11 +146,3 @@ class SegmentsTableConfig(DatePartitionedTableConfig):
     """Configuration of the segments table."""
 
     schema_file: str = "segments.schema.json"
-
-
-@dataclass
-class SatelliteOffsetsTableConfig(DatePartitionedTableConfig):
-    """Configuration of the satellite offsets table."""
-
-    schema_file: str = "satellite_offsets.schema.json"
-    partition_field: str = "hour"

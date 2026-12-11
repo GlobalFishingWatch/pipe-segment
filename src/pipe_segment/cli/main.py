@@ -10,6 +10,7 @@ from gfw.common.logging import LoggerConfig
 
 from pipe_segment.cli.commands import (
     MessagesSegmented,
+    SatelliteTimingOffsets,
     SegmentIdentityDaily,
     SegmentInfo,
     SegmentVessel,
@@ -26,54 +27,12 @@ DESCRIPTION = (
     "from two or more vessels which are broadcasting using the same MMSI at the same time."
 )
 EXAMPLES = (
-    "pipe-segment segment "
-    "--bq-in-normalized-messages project.dataset.messages_normalized "
-    "--bq-out-segmented-messages project.dataset.messages_segmented "
-    "--bq-out-segments project.dataset.segments "
-    "--bq-out-fragments project.dataset.fragments "
-    "--start-date 2025-01-01 --end-date 2025-01-02 "
-    "--project my-project "
-    "--labels environment=development resource_creator=tomas-link",
     "pipe-segment messages-segmented -c config/messages-segmented/example.yaml",
-    "pipe-segment messages-segmented -c config/messages-segmented/incremental.yaml",
-    "pipe-segment vessel-info "
-    "--bq-in-segment-identity-daily project.dataset.segment_identity_daily "
-    "--bq-in-segment-vessel-daily project.dataset.segment_vessel_daily "
-    "--bq-out-vessel-info project.dataset.vessel_info "
-    "--project my-project "
-    "--labels environment=development resource_creator=tomas-link",
-    "pipe-segment vessel-info -c config/vessel-info/example.yaml",
-    "pipe-segment segment-info "
-    "--bq-in-segment-identity-daily project.dataset.segment_identity_daily "
-    "--bq-in-segment-vessel-daily project.dataset.segment_vessel_daily "
-    "--bq-out-segment-info project.dataset.segment_info "
-    "--project my-project "
-    "--labels environment=development resource_creator=tomas-link",
-    "pipe-segment segment-info -c config/segment-info/example.yaml",
-    "pipe-segment segment-vessel "
-    "--bq-in-segment-vessel-daily project.dataset.segment_vessel_daily "
-    "--bq-out-segment-vessel project.dataset.segment_vessel "
-    "--project my-project "
-    "--labels environment=development resource_creator=tomas-link",
-    "pipe-segment segment-vessel -c config/segment-vessel/example.yaml",
-    "pipe-segment segment-vessel-daily "
-    "--bq-in-segment-identity-daily project.dataset.segment_identity_daily "
-    "--bq-out-segment-vessel-daily project.dataset.segment_vessel_daily "
-    "--start-date 2025-01-01 --end-date 2025-01-02 "
-    "--project my-project "
-    "--labels environment=development resource_creator=tomas-link",
-    "pipe-segment segment-vessel-daily -c config/segment-vessel-daily/example.yaml",
-    "pipe-segment segment-identity-daily "
-    "--bq-in-segments project.dataset.segments "
-    "--bq-in-fragments project.dataset.fragments "
-    "--bq-out-segment-identity-daily project.dataset.segment_identity_daily "
-    "--start-date 2025-01-01 --end-date 2025-01-02 "
-    "--project my-project "
-    "--labels environment=development resource_creator=tomas-link",
-    "pipe-segment segment-identity-daily -c config/segment-identity-daily/example.yaml",
+    "pipe-segment satellite-timing-offsets -c config/satellite-timing-offsets/example.yaml",
 )
 
 COMMANDS = [
+    SatelliteTimingOffsets,
     MessagesSegmented,
     SegmentIdentityDaily,
     SegmentVesselDaily,

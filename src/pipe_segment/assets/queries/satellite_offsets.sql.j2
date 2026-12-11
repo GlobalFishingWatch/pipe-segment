@@ -1,0 +1,6 @@
+SELECT
+    receiver,
+    CAST(UNIX_MICROS(hour) AS FLOAT64) / 1000000 AS hour,
+    dt
+FROM `{{ source }}`
+WHERE DATE(hour) BETWEEN '{{ start_date }}' AND '{{ end_date }}'

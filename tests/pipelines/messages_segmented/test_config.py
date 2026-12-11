@@ -53,21 +53,6 @@ def test_the_config_rejects_invalid_values(kwargs: dict, name: str) -> None:
         make_config(**kwargs)
 
 
-def test_the_satellite_correction_needs_all_its_inputs() -> None:
-    """Checks that the satellite offsets are computed only with all the inputs."""
-    inputs = {
-        "bq_in_sat_offset_messages": "p.d.messages",
-        "bq_in_norad_to_receiver": "p.d.norad",
-        "bq_in_sat_positions": "p.d.positions",
-    }
-
-    assert make_config(**inputs).sat_offsets_enabled is True
-    assert make_config().sat_offsets_enabled is False
-    for name in inputs:
-        partial = {key: value for key, value in inputs.items() if key != name}
-        assert make_config(**partial).sat_offsets_enabled is False
-
-
 def test_the_input_tables_default_to_the_output_tables() -> None:
     """Checks that the state is read from the tables that the run writes."""
     config = make_config()

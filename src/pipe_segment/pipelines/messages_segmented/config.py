@@ -48,17 +48,12 @@ class MessagesSegmentedConfig(DatePipelineConfig):
     Defaults to :attr:`bq_out_fragments`.
     """
 
-    bq_in_sat_offset_messages: Optional[str] = None
-    """Table to read the normalized messages that the satellite offsets are computed from."""
+    bq_in_satellite_timing_offsets: Optional[str] = None
+    """Table to read the satellite timing offsets from, to correct the satellite times.
 
-    bq_in_norad_to_receiver: Optional[str] = None
-    """Table that links NORAD IDs and receivers."""
-
-    bq_in_sat_positions: Optional[str] = None
-    """Table with the distance to the satellite by receiver at 1s resolution."""
-
-    bq_out_sat_offsets: Optional[str] = None
-    """Table in which to store the satellite offsets."""
+    It is the output of the satellite-timing-offsets command. Without it, the messages are
+    not corrected.
+    """
 
     bad_hour_padding: int = 1
     """Hours on either side of an hour with bad satellite timing to suppress."""
@@ -106,12 +101,3 @@ class MessagesSegmentedConfig(DatePipelineConfig):
         so the segments are joined with the fragments of the same run.
         """
         return self.bq_in_fragments or self.bq_out_fragments
-
-    @property
-    def sat_offsets_enabled(self) -> bool:
-        """Whether the satellite timing correction runs: it needs all of its inputs."""
-        return bool(
-            self.bq_in_sat_offset_messages
-            and self.bq_in_norad_to_receiver
-            and self.bq_in_sat_positions
-        )

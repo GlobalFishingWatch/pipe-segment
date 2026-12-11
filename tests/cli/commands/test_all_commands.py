@@ -13,6 +13,7 @@ from gfw.common.cli import labels_option
 from pipe_segment.cli import main
 from pipe_segment.cli.commands import (
     MessagesSegmented,
+    SatelliteTimingOffsets,
     SegmentIdentityDaily,
     SegmentInfo,
     SegmentVessel,
@@ -21,6 +22,7 @@ from pipe_segment.cli.commands import (
 )
 from pipe_segment.cli.options import mock_bq_clients_option, project_option
 from pipe_segment.pipelines.messages_segmented.config import MessagesSegmentedConfig
+from pipe_segment.pipelines.satellite_timing_offsets.config import SatelliteTimingOffsetsConfig
 from pipe_segment.pipelines.segment_identity_daily.config import SegmentIdentityDailyConfig
 from pipe_segment.pipelines.segment_info.config import SegmentInfoConfig
 from pipe_segment.pipelines.segment_vessel.config import SegmentVesselConfig
@@ -28,6 +30,7 @@ from pipe_segment.pipelines.segment_vessel_daily.config import SegmentVesselDail
 from pipe_segment.pipelines.vessel_info.config import VesselInfoConfig
 from .base_args import (
     MESSAGES_SEGMENTED,
+    SATELLITE_TIMING_OFFSETS,
     SEGMENT_IDENTITY_DAILY,
     SEGMENT_INFO,
     SEGMENT_VESSEL,
@@ -38,6 +41,9 @@ from .base_args import (
 
 COMMANDS = [
     pytest.param(MessagesSegmented, MessagesSegmentedConfig, id="messages-segmented"),
+    pytest.param(
+        SatelliteTimingOffsets, SatelliteTimingOffsetsConfig, id="satellite-timing-offsets"
+    ),
     pytest.param(SegmentIdentityDaily, SegmentIdentityDailyConfig, id="segment-identity-daily"),
     pytest.param(SegmentVesselDaily, SegmentVesselDailyConfig, id="segment-vessel-daily"),
     pytest.param(SegmentVessel, SegmentVesselConfig, id="segment-vessel"),
@@ -45,7 +51,13 @@ COMMANDS = [
     pytest.param(VesselInfo, VesselInfoConfig, id="vessel-info"),
 ]
 BEAM_COMMANDS = [MESSAGES_SEGMENTED, SEGMENT_IDENTITY_DAILY]
-QUERY_COMMANDS = [SEGMENT_VESSEL_DAILY, SEGMENT_VESSEL, SEGMENT_INFO, VESSEL_INFO]
+QUERY_COMMANDS = [
+    SATELLITE_TIMING_OFFSETS,
+    SEGMENT_VESSEL_DAILY,
+    SEGMENT_VESSEL,
+    SEGMENT_INFO,
+    VESSEL_INFO,
+]
 
 
 def name(args: list[str]) -> str:

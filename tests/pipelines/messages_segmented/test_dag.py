@@ -18,13 +18,6 @@ from pipe_segment.pipelines.messages_segmented.dag import (
     time_bin_ndx,
 )
 
-SAT_OFFSETS = {
-    "bq_in_sat_offset_messages": "project.dataset.sat_messages",
-    "bq_in_norad_to_receiver": "project.dataset.norad",
-    "bq_in_sat_positions": "project.dataset.sat_positions",
-    "bq_out_sat_offsets": "my-project:dataset.sat_offsets",
-}
-
 
 def make_config(**kwargs: Any) -> MessagesSegmentedConfig:
     """Returns a config with the required fields."""
@@ -72,16 +65,11 @@ def apply_graph(config: MessagesSegmentedConfig) -> tuple[set[str], list[dict[st
     def write_factory(**kwargs: Any) -> beam.PTransform:
         return beam.Map(lambda x: x)
 
-    satellite_offsets_sink = None
-    if config.bq_out_sat_offsets:
-        satellite_offsets_sink = write_factory()
-
     dag = MessagesSegmentedDag(
         config,
         messages_sink=write_factory(),
         segments_sink=write_factory(),
         fragments_sink=write_factory(),
-        satellite_offsets_sink=satellite_offsets_sink,
         read_from_bigquery_factory=read_factory,
     )
     pipeline = beam.Pipeline(options=PipelineOptions(["--project", "test-project"]))
@@ -136,26 +124,23 @@ def test_the_graph_writes_the_messages_the_fragments_and_the_segments(incrementa
     labels = applied_labels(make_config(incremental=incremental))
 
     assert {"Fragment", "Segmenter", "WriteFragments", "WriteMessages", "WriteSegments"} <= labels
-    assert "WriteSatOffsets" not in " ".join(labels)
+    assert "FilterBadSatelliteTimes" not in " ".join(labels)
 
 
-def test_the_graph_corrects_the_satellite_times_if_the_offsets_are_given() -> None:
-    """Checks that the offsets are computed, written and used to filter the messages."""
-    labels = applied_labels(make_config(**SAT_OFFSETS))
+def test_the_graph_corrects_the_satellite_times_with_the_offsets_of_a_table() -> None:
+    """Checks that the given offsets are read, and used to filter the messages."""
+    config = make_config(bq_in_satellite_timing_offsets="project.dataset.offsets")
+    labels = applied_labels(config)
+    _, reads = apply_graph(config)
 
     joined = " ".join(labels)
-    assert "SatOffsets" in joined
-    assert "WriteSatOffsets" in joined
+    assert "ReadSatelliteTimingOffsets" in joined
     assert "FilterBadSatelliteTimes" in joined
-
-
-def test_the_satellite_offsets_are_read_through_the_factory_with_the_labels() -> None:
-    """Checks that the offsets' reads are not built on Beam's, so they can be mocked."""
-    _, reads = apply_graph(make_config(**SAT_OFFSETS))
-
-    offsets_reads = [read for read in reads if "project.dataset.sat_messages" in read["query"]]
-    assert offsets_reads
-    assert all(read["bigquery_job_labels"] == {"environment": "test"} for read in offsets_reads)
+    (read,) = [read for read in reads if "project.dataset.offsets`" in read["query"]]
+    query = " ".join(read["query"].split())
+    assert "BETWEEN '2024-01-01' AND '2024-01-02'" in query
+    assert "CAST(UNIX_MICROS(hour) AS FLOAT64) / 1000000 AS hour" in query
+    assert read["bigquery_job_labels"] == {"environment": "test"}
 
 
 def test_safe_date_is_the_utc_date_of_the_timestamp() -> None:

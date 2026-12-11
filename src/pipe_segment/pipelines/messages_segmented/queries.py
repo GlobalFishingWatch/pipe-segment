@@ -57,6 +57,28 @@ class MessagesQuery(Query):
 
 
 @dataclass
+class SatelliteOffsetsQuery(Query):
+    """Satellite offsets of a table between two days, with the hour in seconds.
+
+    Its fields are the template's variables (see template_vars).
+    """
+
+    source: str
+    start_date: datetime.date
+    end_date: datetime.date
+
+    @property
+    def template_filename(self) -> str:
+        """The template's file, in assets/queries."""
+        return "satellite_offsets.sql.j2"
+
+    @property
+    def template_vars(self) -> dict:
+        """The template's variables: the query's fields."""
+        return dataclasses.asdict(self)
+
+
+@dataclass
 class MessageDaysQuery(Query):
     """Number of days with messages in a source table between two days.
 
