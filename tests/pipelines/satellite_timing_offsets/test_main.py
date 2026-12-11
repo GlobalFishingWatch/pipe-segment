@@ -52,25 +52,12 @@ def queries(client: MagicMock) -> list[str]:
     return [call.args[0] for call in client.query.call_args_list]
 
 
-def test_windows_split_the_range_in_windows_of_at_most_the_maximum_days() -> None:
-    """Checks that the windows cover the range once, with both days included."""
-    result = list(main.windows(date(2024, 1, 1), date(2024, 1, 3)))
-    assert result == [(date(2024, 1, 1), date(2024, 1, 2))]
-
-    start, end = date(2020, 1, 1), date(2024, 1, 1)
-    result = list(main.windows(start, end))
-    assert len(result) > 1
-    assert result[0][0] == start
-    assert result[-1][1] == date(2023, 12, 31)
-    for (_, last), (first, _) in zip(result, result[1:]):
-        assert (first - last).days == 1
-
-
 def test_run_computes_the_days_of_the_range_from_the_inputs() -> None:
     """Checks that the query reads the inputs for the days of the range, not the end date."""
     client = run_with_client(make_config())
 
-    _, query = queries(client)
+    _, *ranges = queries(client)
+    (query,) = ranges
     assert "FROM `project.dataset.messages`" in query
     assert "`project.dataset.norad`" in query
     assert "`project.dataset.sat_positions*`" in query

@@ -14,8 +14,8 @@ Computes the offset of the clock of each satellite, per receiver and hour, from 
 messages that two receivers got of the same vessel. The messages-segmented command reads the
 result to drop the messages that a satellite received during an hour with a bad clock.
 
-The days in the range are computed with queries of at most 800 days, and written to their
-partitions of the output table, after deleting the range's existing rows.
+The days in the range are computed with a single query, and written to their partitions
+of the output table, after deleting the range's existing rows.
 The range starts at start-date and ends before end-date.
 
 The offsets of a day need the messages of all the vessels: a subset of them gives noisy offsets.
