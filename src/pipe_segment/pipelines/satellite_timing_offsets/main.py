@@ -1,5 +1,6 @@
 """Entry point of the satellite-timing-offsets pipeline."""
 
+import dataclasses
 import datetime as dt
 import logging
 
@@ -7,7 +8,10 @@ from typing import Any, Callable
 
 from gfw.common.bigquery.helper import BigQueryHelper
 from pipe_segment.pipelines.satellite_timing_offsets.config import SatelliteTimingOffsetsConfig
-from pipe_segment.pipelines.satellite_timing_offsets.queries import SatelliteTimingOffsetsQuery
+from pipe_segment.pipelines.satellite_timing_offsets.queries import (
+    ReceiversWithoutPositionsQuery,
+    SatelliteTimingOffsetsQuery,
+)
 from pipe_segment.pipelines.satellite_timing_offsets.table_config import (
     SatelliteTimingOffsetsTableConfig,
     SatelliteTimingOffsetsTableDescription,
@@ -18,6 +22,10 @@ from pipe_segment.version import __version__
 logger = logging.getLogger(__name__)
 
 
+class MissingSatellitePositionsError(Exception):
+    """Raised when there are satellite messages of receivers that have no satellite positions."""
+
+
 def run(
     config: SatelliteTimingOffsetsConfig,
     bq_client_factory: Callable | None = None,
@@ -25,9 +33,11 @@ def run(
 ) -> None:
     """Runs the satellite-timing-offsets pipeline.
 
-    Creates the output table if needed, deletes the days of the range and appends them, with a
-    single query for the whole range. With ``dry_run`` it does not create the table, and the
-    queries run as dry run jobs.
+    Fails, before changing anything, if there are satellite messages of receivers that have no
+    satellite positions in the range, as their messages would be left out of the calculation.
+    Then it creates the output table if needed, deletes the days of the range and appends them,
+    with a single query for the whole range. With ``dry_run`` it does not check the receivers or
+    create the table, and the queries run as dry run jobs.
 
     Args:
         config:
@@ -63,14 +73,6 @@ def run(
         ),
     )
 
-    if not config.dry_run:
-        bq.create_table(**table_config.to_bigquery_params(), labels=config.labels, exists_ok=True)
-        logger.info(f"Deleting the days [{config.start_date}, {config.end_date})...")
-        bq.run_query(
-            table_config.delete_query(config.start_date, config.end_date),
-            labels=config.labels,
-        )
-
     last_day = config.end_date - dt.timedelta(days=1)
     query = SatelliteTimingOffsetsQuery(
         source=config.bq_in_normalized_messages,
@@ -79,6 +81,15 @@ def run(
         start_window=config.start_date,
         end_window=last_day,
     ).with_env(config.jinja_env)
+
+    if not config.dry_run:
+        check_receivers_have_positions(bq, query, config)
+        bq.create_table(**table_config.to_bigquery_params(), labels=config.labels, exists_ok=True)
+        logger.info(f"Deleting the days [{config.start_date}, {config.end_date})...")
+        bq.run_query(
+            table_config.delete_query(config.start_date, config.end_date),
+            labels=config.labels,
+        )
 
     logger.info(f"Writing {table_config.table_id} for [{config.start_date}, {last_day}]...")
     bq.run_query(
@@ -95,3 +106,42 @@ def run(
     )
 
     logger.info("Done.")
+
+
+def check_receivers_have_positions(
+    bq: BigQueryHelper,
+    query: SatelliteTimingOffsetsQuery,
+    config: SatelliteTimingOffsetsConfig,
+) -> None:
+    """Raises if there are satellite messages of receivers with no satellite positions.
+
+    Args:
+        bq:
+            The BigQuery helper that runs the check.
+
+        query:
+            The offsets query, whose inputs and days the check uses.
+
+        config:
+            The resolved configuration.
+
+    Raises:
+        MissingSatellitePositionsError:
+            If a receiver has messages in the range but no satellite positions in it. The message
+            names the receivers and their NORAD IDs, to add them to the positions table.
+    """
+    logger.info("Checking that all the receivers have satellite positions...")
+    fields = dataclasses.asdict(query)
+    missing = ReceiversWithoutPositionsQuery(**fields).with_env(config.jinja_env)
+    rows = bq.run_query(missing.render(), labels=config.labels).tolist()
+
+    if not rows:
+        return
+
+    receivers = ", ".join(f"{row['receiver']} (norad_id: {row['norad_id']})" for row in rows)
+    raise MissingSatellitePositionsError(
+        f"There are no satellite positions in {config.bq_in_satellite_positions} for "
+        f"{len(rows)} receivers with messages in [{config.start_date}, {config.end_date}): "
+        f"{receivers}. Add them to the positions table (or to {config.bq_in_norad_to_receiver} "
+        "if the norad_id is None)."
+    )

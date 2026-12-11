@@ -4,9 +4,12 @@ from datetime import date
 from typing import Any
 from unittest.mock import MagicMock
 
+import pytest
+
 from google.cloud.bigquery import QueryJobConfig
 
 from gfw.common.bigquery.helper import BigQueryHelper
+
 from pipe_segment.pipelines.satellite_timing_offsets import main
 from pipe_segment.pipelines.satellite_timing_offsets.config import SatelliteTimingOffsetsConfig
 
@@ -56,8 +59,7 @@ def test_run_computes_the_days_of_the_range_from_the_inputs() -> None:
     """Checks that the query reads the inputs for the days of the range, not the end date."""
     client = run_with_client(make_config())
 
-    _, *ranges = queries(client)
-    (query,) = ranges
+    _, _, query = queries(client)
     assert "FROM `project.dataset.messages`" in query
     assert "`project.dataset.norad`" in query
     assert "`project.dataset.sat_positions*`" in query
@@ -69,7 +71,7 @@ def test_run_appends_the_offsets_to_the_output_table() -> None:
     """Checks that the offsets are appended to the output table, with its layout, and labeled."""
     client = run_with_client(make_config())
 
-    _, job_config = job_configs(client)
+    _, _, job_config = job_configs(client)
     assert job_config.destination.table_id == "offsets"
     assert job_config.write_disposition == "WRITE_APPEND"
     assert job_config.time_partitioning.type_ == "MONTH"
@@ -84,7 +86,7 @@ def test_run_creates_the_output_table_and_deletes_the_range_first() -> None:
 
     table = client.create_table.call_args.args[0]
     assert table.time_partitioning.field == "hour"
-    delete = queries(client)[0]
+    delete = queries(client)[1]
     assert "DELETE FROM `project.dataset.offsets`" in delete
     assert ">= '2024-01-01'" in delete
     assert "< '2024-01-03'" in delete
@@ -99,3 +101,45 @@ def test_run_in_dry_run_only_runs_the_offsets_query() -> None:
     client.update_table.assert_not_called()
     (query,) = queries(client)
     assert "DELETE FROM" not in query
+
+
+def test_run_checks_the_receivers_before_changing_anything() -> None:
+    """Checks that the receivers are checked for the days of the range, before the delete."""
+    client = run_with_client(make_config())
+
+    check = queries(client)[0]
+    assert "FROM `project.dataset.messages`" in check
+    assert "`project.dataset.norad`" in check
+    assert "`project.dataset.sat_positions*`" in check
+    assert 'BETWEEN "2024-01-01" AND "2024-01-02"' in check
+    assert "DELETE FROM" not in check
+
+
+def test_run_fails_naming_the_receivers_without_positions() -> None:
+    """Checks that it fails with the receivers, and does not create or change the table."""
+    mocked_factory = BigQueryHelper.get_client_factory(mocked=True)
+    clients = []
+
+    def client_factory(**kwargs: Any) -> MagicMock:
+        client = mocked_factory(**kwargs)
+        rows = MagicMock()
+        rows.total_rows = 2
+        rows.__iter__.return_value = iter(
+            [
+                {"receiver": "new-receiver", "norad_id": 12345},
+                {"receiver": "unmapped", "norad_id": None},
+            ]
+        )
+        client.query.return_value.result.return_value = rows
+        clients.append(client)
+        return client
+
+    with pytest.raises(main.MissingSatellitePositionsError) as error:
+        main.run(make_config(), bq_client_factory=client_factory)
+
+    assert "2 receivers" in str(error.value)
+    assert "new-receiver (norad_id: 12345)" in str(error.value)
+    assert "unmapped (norad_id: None)" in str(error.value)
+    (client,) = clients
+    client.create_table.assert_not_called()
+    assert len(queries(client)) == 1
