@@ -17,7 +17,7 @@ def make_config(**kwargs: Any) -> SatelliteTimingOffsetsConfig:
         "project": "test-project",
         "bq_in_normalized_messages": "project.dataset.messages",
         "bq_in_norad_to_receiver": "project.dataset.norad",
-        "bq_in_sat_positions": "project.dataset.sat_positions",
+        "bq_in_satellite_positions": "project.dataset.sat_positions",
         "bq_out_satellite_timing_offsets": "project.dataset.offsets",
         "start_date": date(2024, 1, 1),
         "end_date": date(2024, 1, 3),

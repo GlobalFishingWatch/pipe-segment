@@ -27,7 +27,7 @@ will overwrite options in the config file provided.
 
 HELP_MESSAGES = "BigQuery table to read the normalized messages from."
 HELP_NORAD = "BigQuery table that links NORAD IDs and receivers."
-HELP_SAT_POSITIONS = "BigQuery table with the distance to the satellite by receiver at 1s."
+HELP_POSITIONS = "BigQuery table with the distance to the satellite by receiver at 1s."
 HELP_OUTPUT = "BigQuery table in which to store the satellite timing offsets."
 HELP_DRY_RUN = "If True, only executes the queries, in dry run mode."
 
@@ -51,7 +51,7 @@ class SatelliteTimingOffsets(Command):
         return [
             Option("--bq-in-normalized-messages", type=str, required=True, help=HELP_MESSAGES),
             Option("--bq-in-norad-to-receiver", type=str, required=True, help=HELP_NORAD),
-            Option("--bq-in-sat-positions", type=str, required=True, help=HELP_SAT_POSITIONS),
+            Option("--bq-in-satellite-positions", type=str, required=True, help=HELP_POSITIONS),
             Option("--bq-out-satellite-timing-offsets", type=str, required=True, help=HELP_OUTPUT),
             *date_range_options(),
             Option("--dry-run", type=bool, help=HELP_DRY_RUN),

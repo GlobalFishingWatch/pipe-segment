@@ -23,7 +23,7 @@ class SatelliteTimingOffsetsConfig(DatePipelineConfig):
     bq_in_norad_to_receiver: str
     """Table that links NORAD IDs and receivers."""
 
-    bq_in_sat_positions: str
+    bq_in_satellite_positions: str
     """Table with the distance to the satellite by receiver at 1s resolution."""
 
     bq_out_satellite_timing_offsets: str

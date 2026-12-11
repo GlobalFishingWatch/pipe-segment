@@ -26,7 +26,7 @@ def test_cli_executes_run_with_the_config(run: MagicMock) -> None:
     assert isinstance(config, SatelliteTimingOffsetsConfig)
     assert config.bq_in_normalized_messages == "project.dataset.messages"
     assert config.bq_in_norad_to_receiver == "project.dataset.norad"
-    assert config.bq_in_sat_positions == "project.dataset.sat_positions"
+    assert config.bq_in_satellite_positions == "project.dataset.sat_positions"
     assert config.bq_out_satellite_timing_offsets == "project.dataset.satellite_timing_offsets"
     assert config.start_date == date(2024, 1, 1)
     assert config.end_date == date(2024, 1, 8)

@@ -28,7 +28,7 @@ SATELLITE_TIMING_OFFSETS = [
     "project.dataset.messages",
     "--bq-in-norad-to-receiver",
     "project.dataset.norad",
-    "--bq-in-sat-positions",
+    "--bq-in-satellite-positions",
     "project.dataset.sat_positions",
     "--bq-out-satellite-timing-offsets",
     "project.dataset.satellite_timing_offsets",

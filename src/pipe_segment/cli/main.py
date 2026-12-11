@@ -60,7 +60,7 @@ EXAMPLES = (
     "pipe-segment satellite-timing-offsets "
     "--bq-in-normalized-messages project.dataset.messages_normalized "
     "--bq-in-norad-to-receiver project.dataset.norad_to_receiver "
-    "--bq-in-sat-positions project.dataset.satellite_positions_one_second_resolution_ "
+    "--bq-in-satellite-positions project.dataset.satellite_positions_one_second_resolution_ "
     "--bq-out-satellite-timing-offsets project.dataset.satellite_timing_offsets "
     "--start-date 2025-01-01 --end-date 2025-01-02 "
     "--project my-project "
