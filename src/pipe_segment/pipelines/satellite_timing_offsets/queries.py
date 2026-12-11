@@ -30,3 +30,17 @@ class SatelliteTimingOffsetsQuery(Query):
     def template_vars(self) -> dict:
         """The template's variables: the query's fields."""
         return dataclasses.asdict(self)
+
+
+@dataclass
+class ReceiversWithoutPositionsQuery(SatelliteTimingOffsetsQuery):
+    """Receivers with satellite messages in the days, but no satellite positions in them.
+
+    A receiver is also listed if the NORAD to receiver table has no NORAD ID for it, with a null
+    norad_id. Both days are included.
+    """
+
+    @property
+    def template_filename(self) -> str:
+        """The template's file, in assets/queries."""
+        return "receivers_without_positions.sql.j2"

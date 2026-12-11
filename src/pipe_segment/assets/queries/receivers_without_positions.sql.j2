@@ -1,0 +1,31 @@
+WITH
+
+receivers AS (
+    SELECT DISTINCT receiver
+    FROM `{{source}}`
+    WHERE DATE(timestamp) BETWEEN "{{start_window.strftime('%Y-%m-%d')}}" AND "{{end_window.strftime('%Y-%m-%d')}}"
+        AND receiver_type = 'satellite'
+        AND receiver IS NOT NULL
+),
+
+positioned_norad_ids AS (
+    SELECT DISTINCT norad_id
+    FROM `{{satellite_positions_tbl}}*`
+    WHERE _table_suffix BETWEEN "{{start_window.strftime('%Y%m%d')}}" AND "{{end_window.strftime('%Y%m%d')}}"
+)
+
+SELECT
+    receivers.receiver,
+    norad_to_receiver.norad_id
+FROM receivers
+LEFT JOIN (
+    SELECT DISTINCT
+        receiver,
+        norad_id
+    FROM `{{norad_to_receiver_tbl}}`
+) AS norad_to_receiver
+    USING (receiver)
+LEFT JOIN positioned_norad_ids
+    ON norad_to_receiver.norad_id = positioned_norad_ids.norad_id
+WHERE positioned_norad_ids.norad_id IS NULL
+ORDER BY receivers.receiver
