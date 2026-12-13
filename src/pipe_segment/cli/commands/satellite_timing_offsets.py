@@ -18,6 +18,9 @@ The days in the range are computed with a single query, and written to their par
 of the output table, after deleting the range's existing rows.
 The range starts at start-date and ends before end-date.
 
+It fails, before changing anything, if there are satellite messages of receivers with no
+satellite positions in the range, and names those receivers.
+
 The offsets of a day need the messages of all the vessels: a subset of them gives noisy offsets.
 
 You can provide a configuration file or command-line arguments.

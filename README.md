@@ -147,6 +147,9 @@ The table names are the production ones.
   `satellite_timing_offsets`, partitioned by month, after deleting the processed dates.
   The offsets of a day need the messages of all the vessels: computed from a subset, they are
   noisy and flag many hours that are not bad.
+  Before changing anything, it fails if there are satellite messages of receivers with no
+  satellite positions in the range, and the error names them, so they can be added to the
+  positions table.
 - **`messages-segmented`** reads the normalized messages of the processed dates,
   from a table, and writes three tables:
   1. Values outside the valid range of each message type (positions, course, speed) are set
