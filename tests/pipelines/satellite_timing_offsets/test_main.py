@@ -63,7 +63,7 @@ def test_run_computes_the_days_of_the_range_from_the_inputs() -> None:
     assert "FROM `project.dataset.messages`" in query
     assert "`project.dataset.norad`" in query
     assert "`project.dataset.sat_positions`" in query
-    assert 'DATE(timestamp) >= "2024-01-01" AND DATE(timestamp) < "2024-01-03"' in query
+    assert "DATE(timestamp) >= '2024-01-01' AND DATE(timestamp) < '2024-01-03'" in query
 
 
 def test_run_appends_the_offsets_to_the_output_table() -> None:
@@ -110,7 +110,7 @@ def test_run_checks_the_receivers_before_changing_anything() -> None:
     assert "FROM `project.dataset.messages`" in check
     assert "`project.dataset.norad`" in check
     assert "`project.dataset.sat_positions`" in check
-    assert 'DATE(timestamp) >= "2024-01-01" AND DATE(timestamp) < "2024-01-03"' in check
+    assert "DATE(timestamp) >= '2024-01-01' AND DATE(timestamp) < '2024-01-03'" in check
     assert "DELETE FROM" not in check
 
 
