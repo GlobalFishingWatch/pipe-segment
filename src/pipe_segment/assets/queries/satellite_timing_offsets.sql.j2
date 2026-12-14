@@ -42,8 +42,8 @@ distance_from_satellite_table as (
         timestamp,
         norad_id
         FROM
-        `{{satellite_positions_table}}*`
-        WHERE _table_suffix BETWEEN "{{start_window.strftime('%Y%m%d')}}" AND "{{end_window.strftime('%Y%m%d')}}" 
+        `{{satellite_positions_table}}`
+        WHERE DATE(timestamp) BETWEEN "{{start_window.strftime('%Y-%m-%d')}}" AND "{{end_window.strftime('%Y-%m-%d')}}"
         GROUP BY
         norad_id, timestamp) c
     ON a.timestamp = c.timestamp

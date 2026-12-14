@@ -62,7 +62,7 @@ def test_run_computes_the_days_of_the_range_from_the_inputs() -> None:
     _, _, query = queries(client)
     assert "FROM `project.dataset.messages`" in query
     assert "`project.dataset.norad`" in query
-    assert "`project.dataset.sat_positions*`" in query
+    assert "`project.dataset.sat_positions`" in query
     assert 'BETWEEN "2024-01-01" AND "2024-01-02"' in query
     assert "2024-01-03" not in query
 
@@ -110,7 +110,7 @@ def test_run_checks_the_receivers_before_changing_anything() -> None:
     check = queries(client)[0]
     assert "FROM `project.dataset.messages`" in check
     assert "`project.dataset.norad`" in check
-    assert "`project.dataset.sat_positions*`" in check
+    assert "`project.dataset.sat_positions`" in check
     assert 'BETWEEN "2024-01-01" AND "2024-01-02"' in check
     assert "DELETE FROM" not in check
 
