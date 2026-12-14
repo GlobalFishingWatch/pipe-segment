@@ -4,7 +4,7 @@ raw_position_messages AS (
     SELECT *,
         TIMESTAMP_TRUNC(timestamp, HOUR) hour,
     FROM `{{source}}`
-    WHERE DATE(timestamp) BETWEEN "{{start_window.strftime('%Y-%m-%d')}}" AND "{{end_window.strftime('%Y-%m-%d')}}"
+    WHERE DATE(timestamp) >= "{{start_date.strftime('%Y-%m-%d')}}" AND DATE(timestamp) < "{{end_date.strftime('%Y-%m-%d')}}"
         AND lat IS NOT NULL AND lon IS NOT NULL
         AND ABS(lat) <= 90 AND ABS(lon) <= 180
         AND course IS NOT NULL
@@ -43,7 +43,7 @@ distance_from_satellite_table as (
         norad_id
         FROM
         `{{satellite_positions_table}}`
-        WHERE DATE(timestamp) BETWEEN "{{start_window.strftime('%Y-%m-%d')}}" AND "{{end_window.strftime('%Y-%m-%d')}}"
+        WHERE DATE(timestamp) >= "{{start_date.strftime('%Y-%m-%d')}}" AND DATE(timestamp) < "{{end_date.strftime('%Y-%m-%d')}}"
         GROUP BY
         norad_id, timestamp) c
     ON a.timestamp = c.timestamp

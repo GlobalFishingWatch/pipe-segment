@@ -30,7 +30,7 @@ will overwrite options in the config file provided.
 
 HELP_MESSAGES = "BigQuery table to read the normalized messages from."
 HELP_NORAD = "BigQuery table that links NORAD IDs and receivers."
-HELP_POSITIONS = "BigQuery table, partitioned by day on timestamp, with the satellite positions at 1s."
+HELP_POSITIONS = "BigQuery table, partitioned by day on timestamp, with the satellite positions."
 HELP_OUTPUT = "BigQuery table in which to store the satellite timing offsets."
 HELP_DRY_RUN = "If True, only executes the queries, in dry run mode."
 

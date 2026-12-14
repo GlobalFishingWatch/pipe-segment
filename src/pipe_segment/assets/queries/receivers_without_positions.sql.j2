@@ -3,7 +3,7 @@ WITH
 receivers AS (
     SELECT DISTINCT receiver
     FROM `{{source}}`
-    WHERE DATE(timestamp) BETWEEN "{{start_window.strftime('%Y-%m-%d')}}" AND "{{end_window.strftime('%Y-%m-%d')}}"
+    WHERE DATE(timestamp) >= "{{start_date.strftime('%Y-%m-%d')}}" AND DATE(timestamp) < "{{end_date.strftime('%Y-%m-%d')}}"
         AND receiver_type = 'satellite'
         AND receiver IS NOT NULL
 ),
@@ -11,7 +11,7 @@ receivers AS (
 positioned_norad_ids AS (
     SELECT DISTINCT norad_id
     FROM `{{satellite_positions_table}}`
-    WHERE DATE(timestamp) BETWEEN "{{start_window.strftime('%Y-%m-%d')}}" AND "{{end_window.strftime('%Y-%m-%d')}}"
+    WHERE DATE(timestamp) >= "{{start_date.strftime('%Y-%m-%d')}}" AND DATE(timestamp) < "{{end_date.strftime('%Y-%m-%d')}}"
 )
 
 SELECT
