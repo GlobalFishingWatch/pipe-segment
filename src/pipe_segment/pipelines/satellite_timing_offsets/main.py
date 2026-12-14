@@ -1,7 +1,6 @@
 """Entry point of the satellite-timing-offsets pipeline."""
 
 import dataclasses
-import datetime as dt
 import logging
 
 from typing import Any, Callable
@@ -73,13 +72,12 @@ def run(
         ),
     )
 
-    last_day = config.end_date - dt.timedelta(days=1)
     query = SatelliteTimingOffsetsQuery(
         source=config.bq_in_normalized_messages,
         norad_to_receiver_table=config.bq_in_norad_to_receiver,
         satellite_positions_table=config.bq_in_satellite_positions,
-        start_window=config.start_date,
-        end_window=last_day,
+        start_date=config.start_date,
+        end_date=config.end_date,
     ).with_env(config.jinja_env)
 
     if not config.dry_run:
@@ -91,7 +89,7 @@ def run(
             labels=config.labels,
         )
 
-    logger.info(f"Writing {table_config.table_id} for [{config.start_date}, {last_day}]...")
+    logger.info(f"Writing {table_config.table_id} for [{config.start_date}, {config.end_date})...")
     bq.run_query(
         query_str=query.render(),
         destination=table_config.table_id,
