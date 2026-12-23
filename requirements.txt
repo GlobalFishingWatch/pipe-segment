@@ -188,7 +188,7 @@ googleapis-common-protos==1.72.0
     #   google-api-core
     #   grpc-google-iam-v1
     #   grpcio-status
-gpsdio-segment @ git+https://github.com/GlobalFishingWatch/gpsdio-segment.git@16864b97a009544e9659f2b36349ae70b4400f7c
+gpsdio-segment @ git+https://github.com/GlobalFishingWatch/gpsdio-segment.git@3967d7b84191e15bb58908492e26e7403fe398b0
     # via pipe-segment (pyproject.toml)
 grpc-google-iam-v1==0.14.3
     # via
